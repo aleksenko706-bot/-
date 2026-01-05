@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Модальные глаголы — Drag & Drop</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f4ff;
+  display: flex;
+  justify-content: center;
+  padding: 30px;
+}
+
+.game {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  width: 800px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.card {
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.pronoun {
+  background: #e3f2fd;
+  border: 3px dashed #1976d2;
+}
+
+.form {
+  background: #f3e5f5;
+  border: 3px solid #7b1fa2;
+  cursor: grab;
+}
+
+.drag-over {
+  background: #ffe082 !important;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+<h1>können — мочь</h1>
+
+<div class="area">
+  <div id="pronouns"></div>
+  <div id="forms"></div>
+</div>
+</div>
+
+<script>
+const verb = {
+  "ich": "kann",
+  "du": "kannst",
+  "er / sie / es": "kann",
+  "wir": "können",
+  "ihr": "könnt",
+  "sie / Sie": "können"
+};
+
+let pairs = [];
+
+Object.entries(verb).forEach(([pronoun, form], index) => {
+  pairs.push({
+    id: index,
+    pronoun,
+    form
+  });
+});
+
+const pronounsEl = document.getElementById("pronouns");
+const formsEl = document.getElementById("forms");
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function render() {
+  pronounsEl.innerHTML = "";
+  formsEl.innerHTML = "";
+
+  shuffle([...pairs]).forEach(p => {
+    const pr = document.createElement("div");
+    pr.className = "card pronoun";
+    pr.textContent = p.pronoun;
+    pr.dataset.id = p.id;
+
+    pr.addEventListener("dragover", e => {
+      e.preventDefault();
+      pr.classList.add("drag-over");
+    });
+
+    pr.addEventListener("dragleave", () => {
+      pr.classList.remove("drag-over");
+    });
+
+    pr.addEventListener("drop", e => {
+      e.preventDefault();
+      pr.classList.remove("drag-over");
+
+      const formId = e.dataTransfer.getData("id");
+
+      if (formId == p.id) {
+        document.querySelector(`.form[data-id="${formId}"]`).classList.add("hidden");
+        pr.classList.add("hidden");
+      }
+    });
+
+    pronounsEl.appendChild(pr);
+  });
+
+  shuffle([...pairs]).forEach(p => {
+    const f = document.createElement("div");
+    f.className = "card form";
+    f.textContent = p.form;
+    f.draggable = true;
+    f.dataset.id = p.id;
+
+    f.addEventListener("dragstart", e => {
+      e.dataTransfer.setData("id", p.id);
+    });
+
+    formsEl.appendChild(f);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
